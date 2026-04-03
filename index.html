@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trainingsplan — Aaron</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f0;
+    --muted: #666;
+    --muted2: #888;
+    --accent: #e8ff47;
+    --accent2: #b8cc33;
+    --blue: #4a9eff;
+    --green: #4ade80;
+    --red: #ff6b6b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* Header */
+  header {
+    padding: 40px 24px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(232,255,71,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 8vw, 52px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--accent); }
+
+  .header-sub {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--muted2);
+    font-weight: 400;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Nav tabs */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 16px 24px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    padding: 10px 18px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.02em;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Sections */
+  .section { display: none; padding: 24px; }
+  .section.active { display: block; }
+
+  /* Week grid */
+  .week-grid { display: flex; flex-direction: column; gap: 10px; }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .day-card:hover { border-color: var(--border2); }
+
+  .day-card.highlight {
+    border-color: rgba(232,255,71,0.2);
+    background: linear-gradient(135deg, #111111, #131500);
+  }
+
+  .day-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+  }
+
+  .dot-gym { background: rgba(74,158,255,0.15); color: var(--blue); }
+  .dot-run { background: rgba(74,222,128,0.12); color: var(--green); }
+  .dot-rest { background: rgba(255,255,255,0.05); color: var(--muted); }
+
+  .day-info { flex: 1; min-width: 0; }
+
+  .day-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .badge-gym { background: rgba(74,158,255,0.15); color: var(--blue); }
+  .badge-run { background: rgba(74,222,128,0.12); color: var(--green); }
+  .badge-fix { background: rgba(232,255,71,0.12); color: var(--accent); }
+
+  .day-desc {
+    font-size: 13px;
+    color: var(--muted2);
+    line-height: 1.55;
+    font-weight: 400;
+  }
+
+  .time-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 5px;
+  }
+
+  /* Exercise sections */
+  .ex-section { margin-bottom: 28px; }
+
+  .ex-section-title {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ex-day-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .ex-day-sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 16px;
+  }
+
+  .exercise-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .exercise-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .exercise-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .exercise-sets {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    white-space: nowrap;
+    background: rgba(232,255,71,0.08);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .ex-group-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 16px 0 8px;
+  }
+
+  /* Rules section */
+  .rules-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .rule-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .rule-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .rule-text {
+    font-size: 14px;
+    color: var(--muted2);
+    line-height: 1.6;
+  }
+
+  .rule-text strong {
+    color: var(--text);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 10px;
+  }
+
+  .phase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .phase-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .phase-desc {
+    font-size: 13px;
+    color: var(--muted2);
+    line-height: 1.55;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin: 10px 0 6px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* Optional badge */
+  .optional {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+
+  @media (max-width: 380px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">pingo.one — Fitness</div>
+  <h1>TRAININGS<span>PLAN</span></h1>
+  <div class="header-sub">Aaron · Zürich · 2025</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('woche')">Woche</button>
+  <button class="tab" onclick="showTab('dienstag')">Dienstag</button>
+  <button class="tab" onclick="showTab('donnerstag')">Donnerstag</button>
+  <button class="tab" onclick="showTab('laufen')">Laufen</button>
+  <button class="tab" onclick="showTab('regeln')">Regeln</button>
+</div>
+
+<!-- WOCHE -->
+<div class="section active" id="tab-woche">
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Gym / Wo</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">2×</div>
+      <div class="stat-label">Laufen</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">20:30</div>
+      <div class="stat-label">Gym Zeit</div>
+    </div>
+  </div>
+
+  <div class="week-grid">
+    <div class="day-card">
+      <div class="day-dot dot-run">MO</div>
+      <div class="day-info">
+        <div class="day-name">Montag <span class="badge badge-run">Laufen</span></div>
+        <div class="day-desc">Easy Run 30–40 min, ruhiges Tempo<br>Freier Tag — wann du willst</div>
+      </div>
+    </div>
+
+    <div class="day-card highlight">
+      <div class="day-dot dot-gym">DI</div>
+      <div class="day-info">
+        <div class="day-name">Dienstag <span class="badge badge-gym">Gym</span> <span class="badge badge-fix">Fix</span></div>
+        <div class="day-desc">Oberkörper — Brust, Rücken, Schultern<br>ca. 55–60 min</div>
+        <div class="time-tag">→ 20:30 Uhr — unverhandelbar</div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-dot dot-rest">MI</div>
+      <div class="day-info">
+        <div class="day-name">Mittwoch</div>
+        <div class="day-desc">Pause — aktive Erholung, Spazieren optional</div>
+      </div>
+    </div>
+
+    <div class="day-card highlight">
+      <div class="day-dot dot-gym">DO</div>
+      <div class="day-info">
+        <div class="day-name">Donnerstag <span class="badge badge-gym">Gym</span> <span class="badge badge-fix">Fix</span></div>
+        <div class="day-desc">Unterkörper + Core — Beine, Bauch<br>ca. 55–60 min</div>
+        <div class="time-tag">→ 20:30 Uhr — unverhandelbar</div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-dot dot-rest">FR</div>
+      <div class="day-info">
+        <div class="day-name">Freitag</div>
+        <div class="day-desc">Pause — Wochenende geniessen</div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-dot dot-run">SA</div>
+      <div class="day-info">
+        <div class="day-name">Samstag <span class="badge badge-run">Laufen</span> <span class="optional">optional</span></div>
+        <div class="day-desc">Langer Lauf oder Intervalle wenn Lust da ist</div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-dot dot-run">SO</div>
+      <div class="day-info">
+        <div class="day-name">Sonntag <span class="badge badge-run">Laufen</span> <span class="optional">optional</span></div>
+        <div class="day-desc">Intervalle oder Langer Lauf — freier Tag, morgens ideal</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIENSTAG -->
+<div class="section" id="tab-dienstag">
+  <div class="ex-section">
+    <div class="ex-section-title">Dienstag · 20:30 Uhr</div>
+    <div class="ex-day-title">Oberkörper</div>
+    <div class="ex-day-sub">PureGym Oerlikon · ca. 55–60 min</div>
+
+    <div class="ex-group-label">Brust</div>
+    <div class="exercise-list">
+      <div class="exercise-item">
+        <span class="exercise-name">Brustpresse</span>
+        <span class="exercise-sets">4 × 8</span>
+      </div>
+      <div class="exercise-item">
+        <span class="exercise-name">Flies an der Maschine</span>
+        <span class="exercise-sets">3 × 12</span>
+      </div>
+    </div>
+
+    <div class="ex-group-label">Rücken</div>
+    <div class="exercise-list">
+      <div class="exercise-item">
+        <span class="exercise-name">Latzug</span>
+        <span class="exercise-sets">4 × 8</span>
+      </div>
+      <div class="exercise-item">
+        <span class="exercise-name">Rudern Maschine</span>
+        <span class="exercise-sets">3 × 10</span>
+      </div>
+    </div>
+
+    <div class="ex-group-label">Schultern</div>
+    <div class="exercise-list">
+      <div class="exercise-item">
+        <span class="exercise-name">Schulterdrücken</span>
+        <span class="exercise-sets">3 × 10</span>
+      </div>
+      <div class="exercise-item">
+        <span class="exercise-name">Seitheben</span>
+        <span class="exercise-sets">3 × 12</span>
+      </div>
+    </div>
+
+    <div class="ex-group-label" style="color: var(--muted);">Optional — wenn Lust da ist</div>
+    <div class="exercise-list">
+      <div class="exercise-item" style="opacity: 0.5;">
+        <span class="exercise-name">Bizeps Curl</span>
+        <span class="exercise-sets">3 × 12</span>
+      </div>
+      <div class="exercise-item" style="opacity: 0.5;">
+        <span class="exercise-name">Trizeps Pushdown</span>
+        <span class="exercise-sets">3 × 12</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DONNERSTAG -->
+<div class="section" id="tab-donnerstag">
+  <div class="ex-section">
+    <div class="ex-section-title">Donnerstag · 20:30 Uhr</div>
+    <div class="ex-day-title">Unterkörper + Core</div>
+    <div class="ex-day-sub">PureGym Oerlikon · ca. 55–60 min</div>
+
+    <div class="ex-group-label">Beine</div>
+    <div class="exercise-list">
+      <div class="exercise-item">
+        <span class="exercise-name">Beinpresse</span>
+        <span class="exercise-sets">3 × 10</span>
+      </div>
+      <div class="exercise-item">
+        <span class="exercise-name">Leg Curl</span>
+        <span class="exercise-sets">3 × 12</span>
+      </div>
+      <div class="exercise-item">
+        <span class="exercise-name">Romanian Deadlift</span>
+        <span class="exercise-sets">2 × 10</span>
+      </div>
+    </div>
+
+    <div class="ex-group-label">Core</div>
+    <div class="exercise-list">
+      <div class="exercise-item">
+        <span class="exercise-name">Plank</span>
+        <span class="exercise-sets">3 × 45 sek</span>
+      </div>
+      <div class="exercise-item">
+        <span class="exercise-name">Side Plank</span>
+        <span class="exercise-sets">2 × 30 sek</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LAUFEN -->
+<div class="section" id="tab-laufen">
+  <div class="ex-section-title">Laufen — Übersicht</div>
+
+  <div class="phase-card" style="margin-bottom: 10px;">
+    <div class="phase-header">
+      <div class="phase-title">Easy Run</div>
+      <span class="badge badge-run">Mo / Sa / So</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width: 40%; background: var(--green);"></div></div>
+    <div class="phase-desc">30–40 min, ruhiges Tempo — du kannst dabei noch reden. Baut Ausdauerbasis auf. Kein Druck, kein Zeitlimit.</div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">Intervalle</div>
+      <span class="badge badge-run">So / abundzu</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width: 75%; background: var(--accent);"></div></div>
+    <div class="phase-desc">30 min total — z.B. 6× 3 min schnell / 2 min gehen. So wirst du schneller. Intensiver als Easy Run, weniger als ein Wettkampf.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="rules-list">
+    <div class="rule-item">
+      <div class="rule-icon">💡</div>
+      <div class="rule-text">
+        <strong>PureGym App checken</strong>
+        Live-Auslastung anzeigen — 20:30 Uhr ist fast immer ruhig.
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-icon">👟</div>
+      <div class="rule-text">
+        <strong>Laufschuhe</strong>
+        Nicht in Hallenschuhen laufen — Verletzungsrisiko. Gute Laufschuhe sind die wichtigste Investition.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGELN -->
+<div class="section" id="tab-regeln">
+  <div class="ex-section-title">Deine 3 Regeln</div>
+  <div class="rules-list">
+    <div class="rule-item" style="border-color: rgba(232,255,71,0.2);">
+      <div class="rule-icon">📅</div>
+      <div class="rule-text">
+        <strong>Di + Do 20:30 sind Termine — keine Optionen</strong>
+        Im Kalender eintragen. Notification um 19:30. Kein Verhandeln mit sich selbst.
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-icon">🚫</div>
+      <div class="rule-text">
+        <strong>Kein "ich bin müde heute"</strong>
+        Müde ins Gym ist besser als nicht ins Gym. Nach 10 Minuten bist du wach — jedes Mal.
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-icon">🎯</div>
+      <div class="rule-text">
+        <strong>Erste 4 Wochen: nur erscheinen zählt</strong>
+        Nicht Fortschritt messen, nicht Gewicht tracken. Einfach alle 8 Gymtermine einhalten. Routine vor Resultate.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="ex-section-title">Mindset</div>
+  <div class="rules-list">
+    <div class="rule-item">
+      <div class="rule-icon">🔁</div>
+      <div class="rule-text">
+        <strong>Motivation kommt und geht — Routine bleibt</strong>
+        Du bist motivationsgesteuert — das ist normal. Deshalb sind die Tage fix. Die Entscheidung ist schon getroffen.
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-icon">📈</div>
+      <div class="rule-text">
+        <strong>Klein anfangen, lange bleiben</strong>
+        2 Gymtage ist nicht wenig — 2 Gymtage über 6 Monate ist mehr als 5 Gymtage über 3 Wochen.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
